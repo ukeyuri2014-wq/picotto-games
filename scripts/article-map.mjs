@@ -1,5 +1,6 @@
 // Verified links between existing games and their editorial guides.
 export const articleMap = {
+ '015':'connect-four-guide.html',
  '005':'ricochet-one-guide.html', '010':'yofukashi-quest-guide.html',
  '011':'yofukashi-hockey-guide.html', '017':'daifugo-kotsu.html',
  '018':'2048-kotsu.html', '025':'minesweeper-kotsu.html',
