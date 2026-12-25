@@ -1070,6 +1070,9 @@
   #search-help,.age-guide-note { font-size:.7rem; color:#59657c; line-height:1.6; margin:7px 0 0; }
   #game-grid .chips .age { display:inline-flex; white-space:normal; line-height:1.4; }
   @media(max-width:600px) { .game-search { margin:12px 0 14px; } .search-row button { padding:0 15px; } #game-grid .chips .age { font-size:.62rem; padding:4px 6px; } .finder-result {font-size:.74rem;} }
+  /* Keep the submitted cover intact in narrow card layouts. */
+  #game-grid .card[data-game-id="U9118D51"] .art,
+  .new-arrivals .card[data-game-id="U9118D51"] .art { aspect-ratio: 16 / 9; flex-shrink: 0; }
 </style>
 <meta name="google-site-verification" content="phPPCuL0M-oXA27EPZqe92ctgHxwwvjLBnGJCQ-ECVY">
 <meta name="application-name" content="ルドット">
