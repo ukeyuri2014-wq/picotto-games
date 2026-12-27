@@ -378,7 +378,7 @@
           <div class="field"><label for="emoji">絵文字 <span>*</span></label><input id="emoji" name="emoji" maxlength="12" required value="🎮"></div>
         </div></div>
         <div class="field full"><label for="color">カードの色</label><input id="color" name="color" type="color" value="#ff2e88"></div>
-        <div class="field full"><label for="game-file">完成したHTMLファイル <span>*</span></label><div class="file-drop"><input id="game-file" name="game" type="file" accept=".html,.htm,text/html" aria-describedby="file-help" required><b id="file-label">ここを押してHTMLを選ぶ</b><small id="file-help">1ファイル・1MBまで。ZIPや画像ファイルは送れません。</small></div></div>
+        <div class="field full"><label for="game-file">完成したHTMLファイル <span>*</span></label><div class="file-drop"><input id="game-file" name="game" type="file" accept=".html,.htm,text/html" aria-describedby="file-help" required><b id="file-label">ここを押してHTMLを選ぶ</b><small id="file-help">1ファイル・20MBまで。画像や音を入れた大きいゲームも送れます。ZIPや画像ファイルだけでは送れません。</small></div></div>
         <div class="bot-field" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       </div>
       <input type="hidden" name="proofNonce" id="proof-nonce"><input type="hidden" name="proofCounter" id="proof-counter">
@@ -444,6 +444,7 @@
 
 <script>
   const SUBMISSION_API = "https://picotto-secure-submissions.edamame2025.chatgpt.site";
+  const MAX_GAME_MB = 20; // 受付サーバー側（MAX_GAME_MB）と同じ数字にする
   const submitForm = document.getElementById("game-submit-form");
   const submitButton = document.getElementById("submit-button");
   const formStatus = document.getElementById("form-status");
@@ -482,8 +483,9 @@
     if (submitting) return;
     if (!submitForm.reportValidity()) return;
     const file = fileInput.files && fileInput.files[0];
-    if (!file || !/\.html?$/i.test(file.name) || file.size > 1024 * 1024) {
-      showStatus("1MB以下のHTMLファイルを選んでください。", "error");
+    if (!file || !/\.html?$/i.test(file.name) || file.size > MAX_GAME_MB * 1024 * 1024) {
+      const size = file ? "（選んだファイル：" + (file.size / 1024 / 1024).toFixed(1) + "MB）" : "";
+      showStatus(MAX_GAME_MB + "MB以下のHTMLファイルを選んでください。" + size, "error");
       return;
     }
     submitting = true;
@@ -517,6 +519,7 @@
       document.getElementById("proof-nonce").value = challenge.nonce;
       document.getElementById("proof-counter").value = await solveProof(challenge.nonce, challenge.difficulty);
       submitButton.textContent = "送信中…";
+      if (file.size > 2 * 1024 * 1024) showStatus("大きいファイル（" + (file.size / 1024 / 1024).toFixed(1) + "MB）を送っています。回線によっては1〜2分かかります。画面を閉じずにお待ちください。", "ok");
       const payload = new FormData(submitForm);
       payload.set("game", gameBlob, file.name);
       const response = await call(SUBMISSION_API + "/api/submit", { method: "POST", mode: "cors", credentials: "omit", body: payload });
